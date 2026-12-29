@@ -45,6 +45,14 @@ For something bigger, like glass or neon letters, your agent can look things up 
 
 To change something small, just say it: "make the word fire bigger", "the camera should climb on 'higher'", "the second line in blue". You can also change it yourself in Fusion: all the camera's keyframes are on the node called `CAMERA`.
 
+## Another look
+
+The look comes from the picture `reference/look.jpg` in the skill's folder. Put your own picture there in its place, or a `look.jpg` or `look.png` next to your song, and say:
+
+> Make it in the look of the picture.
+
+The agent takes the colours, the material, the light, the shadows and the background from it. The camera's flight stays the same. Pictures of 3D letters on a plain background work best: plaster, paper, plastic, gold. If your picture has neon, glass, wood or a photo behind the letters, you get the nearest thing first.
+
 ## Good to know
 
 - The first run downloads a small speech model (95 MB). It finds the words in the voice on your own computer. Your song isn't uploaded anywhere by these scripts.

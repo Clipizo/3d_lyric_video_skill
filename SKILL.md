@@ -1,6 +1,6 @@
 ---
 name: 3d-lyric-video
-description: Makes a 3D lyric video for a song in DaVinci Resolve with the free Textizo3D plugin. The words are metal letters in a dark hall, one camera flies from word to word through the letters, every word lights up on the frame it is sung, and the camera pushes in on every kick. Use it whenever someone wants a lyric video, words flying in 3D, text synced to a song's beat and lyrics, a music video made of text, or mentions Textizo3D or TextizoFX together with a song.
+description: Makes a 3D lyric video for a song in DaVinci Resolve with the free Textizo3D plugin. The words are metal letters in a dark hall, one camera flies from word to word through the letters, every word lights up on the frame it is sung, and the camera pushes in on every kick. With a picture of another look (plaster, plastic, paper, gold ...) it builds the film in that look. Use it whenever someone wants a lyric video, words flying in 3D, text synced to a song's beat and lyrics, a music video made of text, or mentions Textizo3D or TextizoFX together with a song.
 ---
 
 # 3D lyric video
@@ -8,6 +8,8 @@ description: Makes a 3D lyric video for a song in DaVinci Resolve with the free 
 You can't hear the song, so you measure it. The scripts here do the measuring, plan the camera and build the whole Fusion composition. Your part is to check the measurements, decide what each line of the song looks like, look at real frames, and fix what isn't good yet.
 
 Work through the six steps below in order. Do everything yourself and don't stop halfway: the person gets a finished, rendered film.
+
+**First look at the picture `reference/look.jpg`.** If it shows nine frames of metal words in a dark hall, that is this skill's own look: go on as written. If it shows anything else, or if there is another picture called `look` (`.png`, `.jpg`, `.webp`) beside it or next to the song, the person wants the film to look like that picture: read "Another look" below before step 2.
 
 ## What makes it look expensive
 
@@ -21,6 +23,8 @@ Keep to these rules, also when you change something by hand later.
 - Quiet parts stay quiet. The verse is thin white words in the dark, so that the chorus can hit.
 - In a chorus the last word of each line is the big one. The camera leaves through a hole in it.
 - Light and camera do what the line says: fire burns, "higher" climbs, "stop" freezes. A few of these in a chorus are enough.
+
+With another look, the picture decides about the material, the colours and the room. One space, one camera, no cuts, every word on its frame: that stays.
 
 ## 0. What you need
 
@@ -134,7 +138,7 @@ Every time you change `song.json`, build again and run `make` again. It makes a 
 python <skill>/scripts/in_resolve.py look work/song.json work/frames.png
 ```
 
-It exports the title, every big word just after its light goes on, the small words and some flights in one picture (about a second a frame). Add song frame numbers to see others. Look at the picture as a viewer would. `<skill>/reference/look.jpg` shows nine frames of a finished film: yours should look as good. Then ask:
+It exports the title, every big word just after its light goes on, the small words and some flights in one picture (about a second a frame). Add song frame numbers to see others. Look at the picture as a viewer would. `<skill>/reference/look.jpg` shows nine frames of a finished film: yours should look as good. (With another look, put your frames next to the person's picture instead.) Then ask:
 
 - Can I read the big word at once, and is it whole in the picture?
 - Does the light fit what the line says? Do two lines next to each other look different enough?
@@ -157,16 +161,44 @@ Rendering takes one to one and a half seconds a frame, so 15 to 25 minutes for 3
 
 Then tell the person where the film is, what the project and the timeline are called, what you decided for the lines, anything that isn't perfect, and how to change it.
 
+## Another look
+
+The song file has a field for it, `"world"`. The words, their frames and the camera's flight stay the same, but the room, the letters and the light are the picture's. Write it next to `"title"`:
+
+```json
+"font": "Inter Black",
+"world": {"background": "#D09E74", "letters": "#EEE6DA", "material": "matte", "light": "warm hard left", "ground": "wall"}
+```
+
+| Key | What it says | Left out |
+|---|---|---|
+| `background` | The room's colour. Two colours, `["#3E8FD8", "#F2F3F5"]`, are a wall and a floor. | It is needed. |
+| `letters` | The colour of the letters' fronts. | It is needed. |
+| `sides` | The colour of their sides where the light falls on them, if it is a different one. The tool shades them by itself. | Like the fronts. |
+| `material` | `matte` (plaster, paper, clay), `glossy` (plastic, lacquer) or `metal` (gold, chrome). | `matte` |
+| `light` | One word or more: `warm` or `cool`; `hard` (sharp) or `soft` (blurred) shadows; the side the light comes from, `left` or `right` (the shadows fall to the other side). | White, in between, from the left. |
+| `ground` | Where the shadows fall: on a `wall` close behind the words, on the `floor` they stand on, or on a floor that also mirrors them (`mirror`). `none`: no shadows. | `wall` |
+| `waiting` | The colour of a word before it is sung. | The background's: it waits like a relief in the wall. |
+| `pillars` | `true` or a colour: the hall's two rows of pillars. | None. |
+
+1. **Read the picture** at full size: material, colours, background, where the light comes from, how hard the shadows are and what they fall on, what kind of font it is. Measure the colours, don't guess them: `Image.open(path).convert("RGB").getpixel((x, y))` with Pillow, in the middle of a big letter's front and on the plain background, away from shadows and highlights, a few pixels each time and not one. In a picture without letters, such as a photo or an album cover, take the main colour for the background and the strongest other one for the letters.
+2. **Write the field**, and choose the nearest `"font"` (see "Letters" below). Leave `look` off the lines: here it paints the big word in another colour, which only fits a picture with more than one letter colour. The other fields of a line (`mood`, `act`, `big` ...) stay as they are, and the title is drawn in the picture's letters by itself.
+3. **Build, `make` and `look`** as in steps 3 to 5. Then compare your frames with the picture, one thing after the other: background, letters, sides, the shadows' direction and edges, the weight of the font. Correct the field and go round again until both could come from the same film. Two rounds are normal.
+4. **Can you read everything at once?** If the small words are too thin for the background, write the same name into `"small_font"` as into `"font"`, that makes them fat. If a sung word hardly differs from a waiting one, the report says so: make one of the two colours darker or lighter, even if the picture has it otherwise.
+5. **Tell the person** what you took from the picture and what the film doesn't have.
+
+Neon, glass, wood and other textures, smoke or a photo behind the letters have no key. Build the nearest look with the field first, then change the words' nodes as "When you need to know more about the plugins" says. Leave the nodes that end in `_shadow` alone.
+
 ## Change it later
 
 - **By words** ("make the gold line blue", "the camera should climb on 'sky'"): change the line in `song.json`, build, `make`. To show a change quickly, render only its line, from a few frames before its first word to the first word of the next line: `python <skill>/scripts/in_resolve.py render <the song's folder> "SONG NAME, blue fire" work/song.json 330 425`. Check the part with the same two frames: `python <skill>/scripts/check.py <the part> work/song.json <the song> work/check-part 330 425`. Render the whole film again when the person has no more changes or asks for it.
-- **By hand:** all camera keyframes are on one node, `CAMERA`: `X`, `Y`, `Z` (the point it looks at), `Orbit`, `Tilt`, `Distance` and `Focus`. `HALL_LIGHTS` holds the hall's light. Every word is a node with its own name in capitals. Changes made by hand are lost when the film is built again.
+- **By hand:** all camera keyframes are on one node, `CAMERA`: `X`, `Y`, `Z` (the point it looks at), `Orbit`, `Tilt`, `Distance` and `Focus`. `HALL_LIGHTS` holds the hall's light (another look has it only with pillars). Every word is a node with its own name in capitals, with a number behind it if the name is taken. Changes made by hand are lost when the film is built again.
 - **Another size:** `"size": [1080, 1920]` in the song file makes a vertical video, `[3840, 2160]` makes 4K. Build and `make` again. Every size gets a Resolve project of its own, because Resolve draws a Fusion clip in the project's size. 4K renders much slower: on a small Mac a frame took 7 seconds instead of one, a strong graphics card is faster. So do all the work in Full HD, change the size only for the last render, render one second of it first, and tell the person how long the whole film will take.
-- **Letters:** `python <skill>/scripts/textizo3d_flight.py fonts` lists the fonts that work; `"font": "Inter Black"` is the default. `"grain": false` and `"hall": false` leave out the film grain and the pillars.
+- **Letters:** `python <skill>/scripts/textizo3d_flight.py fonts` lists the fonts that work; `"font": "Inter Black"` is the default for the big words, `"small_font"` sets the small ones (left out: the thinner Medium of the same font if the list has one, otherwise the same font). `"grain": false` and `"hall": false` leave out the film grain and the pillars.
 
 ## When you need to know more about the plugins
 
-For a lyric video like this one you don't: the tool already knows every setting it uses. But when the person wants something the song file has no field for, such as glass or neon letters, a texture, or another animation for the title, don't guess the names of controls. Look them up in Clipizo's own guides, one for each plugin, with every control, its default and ready looks:
+For a lyric video like this one you don't: the tool already knows every setting it uses. But when the person or their picture wants something the song file has no field for, such as glass or neon letters, a texture, or another animation for the title, don't guess the names of controls. Look them up in Clipizo's own guides, one for each plugin, with every control, its default and ready looks:
 
 - **Textizo3D** (all words in 3D): https://github.com/Clipizo/textizo3d_skill
 - **TextizoFX** (the title): https://github.com/Clipizo/textizofx_skill

@@ -87,6 +87,12 @@ def main(film, spec_path, song, out="check", first=None, last=None):
     # the light of every word: when does its place in the picture jump up in brightness? A neighbour's light comes slower.
     # The steepest jump lies on the word's frame or on the one before it.
     g = v.max(3).astype(np.float32)
+    def lit(part, q):
+        """with a "world" a word doesn't get brighter, it takes its own colour: how far it is on its way there"""
+        wait = np.array(F.world.wait)
+        way = np.array(F.world.paint(q.look) if q.big else F.world.face) - wait
+        return (part / 255 - wait) @ way / max(1e-6, way @ way) * 255
+
     seen, late, hard = 0, [], 0
     words = sorted((q for q in F.words if q.at in here and not (q.text != q.name and q.name[-2:-1] == " " and q.name[-1:].isdigit())), key=lambda q: q.at)
     for q in words:
@@ -95,7 +101,8 @@ def main(film, spec_path, song, out="check", first=None, last=None):
             continue
         x = np.clip([p[0] * w for p in ps], 0, w - 1).astype(int)
         y = np.clip([p[1] * h for p in ps], 0, h - 1).astype(int)
-        box = lambda f: g[f - skip, y.min() : y.max() + 1, x.min() : x.max() + 1]
+        spot = (slice(y.min(), y.max() + 1), slice(x.min(), x.max() + 1))
+        box = lambda f: lit(v[f - skip][spot], q) if F.world else g[f - skip][spot]
         lo, hi = max(here[0], q.at - 6), min(here[-1] + 1, q.at + 7)
         if hi - lo < 9 or box(lo).size < 12:
             continue
